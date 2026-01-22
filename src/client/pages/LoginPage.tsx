@@ -48,7 +48,15 @@ const LoginPage: React.FC = () => {
                     localStorage.removeItem('rememberedEmail');
                 }
                 login(data.token, data.user);
-                navigate('/');
+
+                // Redirect based on user role
+                if (data.user.role === 'admin') {
+                    navigate('/admin');
+                } else if (data.user.role === 'staff') {
+                    navigate('/staff');
+                } else {
+                    navigate('/');
+                }
             } else {
                 setError(data.error || 'Đăng nhập thất bại');
             }

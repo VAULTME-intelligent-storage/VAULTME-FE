@@ -63,7 +63,7 @@ export interface AuthRequest {
 export interface RegisterRequest extends AuthRequest {
     name: string;
     phone: string;
-    role: 'user' | 'staff' | 'admin';
+    role?: 'user' | 'staff' | 'admin';
     address?: string;
 }
 

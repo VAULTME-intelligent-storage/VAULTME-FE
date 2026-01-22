@@ -8,13 +8,18 @@ router.post('/register', async (req, res: Response, next) => {
     try {
         const data: RegisterRequest = req.body;
 
-        if (!data.email || !data.password || !data.name || !data.phone || !data.role) {
-            res.status(400).json({ error: 'Missing required fields' });
+        if (!data.email || !data.password || !data.name || !data.phone) {
+            res.status(400).json({ error: 'Thiếu thông tin bắt buộc' });
             return;
         }
 
+        // Set default role to 'user' if not provided
+        if (!data.role) {
+            data.role = 'user';
+        }
+
         if (!['user', 'staff', 'admin'].includes(data.role)) {
-            res.status(400).json({ error: 'Invalid role' });
+            res.status(400).json({ error: 'Vai trò không hợp lệ' });
             return;
         }
 
@@ -34,7 +39,7 @@ router.post('/login', async (req, res: Response, next) => {
         const data: AuthRequest = req.body;
 
         if (!data.email || !data.password) {
-            res.status(400).json({ error: 'Missing email or password' });
+            res.status(400).json({ error: 'Thiếu email hoặc mật khẩu' });
             return;
         }
 
@@ -54,7 +59,7 @@ router.get('/me', async (req, res: Response, next) => {
         const token = req.headers.authorization?.replace('Bearer ', '');
 
         if (!token) {
-            res.status(401).json({ error: 'No token provided' });
+            res.status(401).json({ error: 'Không có token' });
             return;
         }
 
@@ -62,7 +67,7 @@ router.get('/me', async (req, res: Response, next) => {
         const user = await authService.getUserById(decoded.userId);
 
         if (!user) {
-            res.status(404).json({ error: 'User not found' });
+            res.status(404).json({ error: 'Không tìm thấy người dùng' });
             return;
         }
 

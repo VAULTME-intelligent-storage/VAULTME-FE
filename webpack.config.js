@@ -17,6 +17,13 @@ module.exports = {
                 test: /\.tsx?$/,
                 use: 'ts-loader',
                 exclude: /node_modules/
+            },
+            {
+                test: /\.(mp4|webm|ogg)$/i,
+                type: 'asset/resource',
+                generator: {
+                    filename: 'videos/[name][ext]'
+                }
             }
         ]
     },
@@ -26,13 +33,27 @@ module.exports = {
         })
     ],
     devServer: {
-        static: {
-            directory: path.join(__dirname, 'dist/client')
-        },
+        static: [
+            {
+                directory: path.join(__dirname, 'dist/client')
+            },
+            {
+                directory: path.join(__dirname, 'public'),
+                publicPath: '/'
+            }
+        ],
         port: 3000,
         historyApiFallback: true,
-        proxy: {
-            '/api': 'http://localhost:5000'
-        }
+        proxy: [
+            {
+                context: ['/api'],
+                target: 'http://localhost:5000'
+            },
+            {
+                context: ['/videos'],
+                target: 'http://localhost:5000',
+                changeOrigin: true
+            }
+        ]
     }
 };

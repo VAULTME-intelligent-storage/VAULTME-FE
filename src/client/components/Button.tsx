@@ -7,6 +7,7 @@ interface ButtonProps {
     variant?: 'primary' | 'secondary' | 'danger' | 'success';
     disabled?: boolean;
     fullWidth?: boolean;
+    style?: React.CSSProperties;
 }
 
 const Button: React.FC<ButtonProps> = ({
@@ -15,7 +16,8 @@ const Button: React.FC<ButtonProps> = ({
     type = 'button',
     variant = 'primary',
     disabled = false,
-    fullWidth = false
+    fullWidth = false,
+    style
 }) => {
     const getBackgroundColor = () => {
         switch (variant) {
@@ -42,7 +44,8 @@ const Button: React.FC<ButtonProps> = ({
                 cursor: disabled ? 'not-allowed' : 'pointer',
                 width: fullWidth ? '100%' : 'auto',
                 transition: 'opacity 0.2s',
-                opacity: disabled ? 0.6 : 1
+                opacity: disabled ? 0.6 : 1,
+                ...style
             }}
             onMouseEnter={(e) => {
                 if (!disabled) {

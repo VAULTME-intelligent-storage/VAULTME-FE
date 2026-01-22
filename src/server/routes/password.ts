@@ -10,14 +10,14 @@ router.post('/forgot', async (req: Request, res: Response, next) => {
         const { email } = req.body;
 
         if (!email) {
-            res.status(400).json({ error: 'Email is required' });
+            res.status(400).json({ error: 'Email là bắt buộc' });
             return;
         }
 
         const user = db.getUserByEmail(email);
 
         if (!user) {
-            res.json({ message: 'If email exists, reset link has been sent' });
+            res.json({ message: 'Nếu email tồn tại, link đặt lại mật khẩu đã được gửi' });
             return;
         }
 
@@ -27,7 +27,7 @@ router.post('/forgot', async (req: Request, res: Response, next) => {
         console.log(`Reset link: http://localhost:3000/reset-password?token=${resetToken}`);
 
         res.json({
-            message: 'If email exists, reset link has been sent',
+            message: 'Nếu email tồn tại, link đặt lại mật khẩu đã được gửi',
             token: resetToken
         });
     } catch (error) {
@@ -44,19 +44,19 @@ router.post('/reset', async (req: Request, res: Response, next) => {
         const { token, newPassword } = req.body;
 
         if (!token || !newPassword) {
-            res.status(400).json({ error: 'Token and new password are required' });
+            res.status(400).json({ error: 'Token và mật khẩu mới là bắt buộc' });
             return;
         }
 
         if (newPassword.length < 6) {
-            res.status(400).json({ error: 'Password must be at least 6 characters' });
+            res.status(400).json({ error: 'Mật khẩu phải có ít nhất 6 ký tự' });
             return;
         }
 
         const validation = passwordResetService.validateResetToken(token);
 
         if (!validation.valid || !validation.userId) {
-            res.status(400).json({ error: 'Invalid or expired reset token' });
+            res.status(400).json({ error: 'Token không hợp lệ hoặc đã hết hạn' });
             return;
         }
 
@@ -67,13 +67,13 @@ router.post('/reset', async (req: Request, res: Response, next) => {
         });
 
         if (!updated) {
-            res.status(404).json({ error: 'User not found' });
+            res.status(404).json({ error: 'Không tìm thấy người dùng' });
             return;
         }
 
         passwordResetService.invalidateToken(token);
 
-        res.json({ message: 'Password reset successful' });
+        res.json({ message: 'Đặt lại mật khẩu thành công' });
     } catch (error) {
         if (error instanceof Error) {
             res.status(400).json({ error: error.message });
@@ -88,14 +88,14 @@ router.post('/validate-token', async (req: Request, res: Response, next) => {
         const { token } = req.body;
 
         if (!token) {
-            res.status(400).json({ error: 'Token is required' });
+            res.status(400).json({ error: 'Token là bắt buộc' });
             return;
         }
 
         const validation = passwordResetService.validateResetToken(token);
 
         if (!validation.valid) {
-            res.status(400).json({ error: 'Invalid or expired reset token', valid: false });
+            res.status(400).json({ error: 'Token không hợp lệ hoặc đã hết hạn', valid: false });
             return;
         }
 

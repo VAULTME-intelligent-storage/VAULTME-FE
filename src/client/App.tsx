@@ -25,12 +25,25 @@ const App: React.FC = () => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        if (token) {
-            fetchUser();
-        } else {
+        const initialize = async () => {
+            if (token) {
+                await fetchUser();
+            }
+            await loadCart();
             setLoading(false);
-        }
-        loadCart();
+        };
+        initialize();
+
+        const handleBeforeUnload = () => {
+            localStorage.removeItem('token');
+            localStorage.removeItem('cart');
+        };
+
+        window.addEventListener('beforeunload', handleBeforeUnload);
+
+        return () => {
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+        };
     }, [token]);
 
     const fetchUser = async () => {
@@ -50,8 +63,6 @@ const App: React.FC = () => {
         } catch (error) {
             console.error('Failed to fetch user:', error);
             logout();
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -67,11 +78,26 @@ const App: React.FC = () => {
         setUser(null);
     };
 
-    const loadCart = () => {
+    const loadCart = async () => {
         const savedCart = localStorage.getItem('cart');
-        if (savedCart) {
-            setCartItems(JSON.parse(savedCart));
+        const parsedCart = savedCart ? JSON.parse(savedCart) : [];
+        const validItems: CartItem[] = [];
+
+        for (const item of parsedCart) {
+            if (item.quantity > 0) {
+                try {
+                    const response = await fetch(`http://localhost:5000/api/products/${item.productId}`);
+                    if (response.ok) {
+                        validItems.push(item);
+                    }
+                } catch (error) {
+                    console.error('Failed to validate product:', error);
+                }
+            }
         }
+
+        setCartItems(validItems);
+        localStorage.setItem('cart', JSON.stringify(validItems));
     };
 
     const saveCart = (items: CartItem[]) => {

@@ -1,12 +1,36 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import { AuthContext } from '../contexts/AuthContext';
 import { CartContext } from '../contexts/CartContext';
 import { useNavigate } from 'react-router-dom';
 
 const UserProfilePanel: React.FC = () => {
-    const { user, logout } = useContext(AuthContext);
+    const { user, logout, token } = useContext(AuthContext);
     const { cartItems } = useContext(CartContext);
     const navigate = useNavigate();
+    const [unreadMessages, setUnreadMessages] = useState(0);
+
+    useEffect(() => {
+        if (user && token) {
+            fetchUnreadMessages();
+        }
+    }, [user, token]);
+
+    const fetchUnreadMessages = async () => {
+        try {
+            const response = await fetch('http://localhost:5000/api/messages', {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+            if (response.ok) {
+                const messages = await response.json();
+                const unread = messages.filter((m: any) => !m.read).length;
+                setUnreadMessages(unread);
+            }
+        } catch (error) {
+            console.error('Failed to fetch unread messages:', error);
+        }
+    };
 
     if (!user || user.role !== 'user') return null;
 
@@ -49,7 +73,7 @@ const UserProfilePanel: React.FC = () => {
                         <span style={{ fontSize: '1.2rem' }}>📱</span>
                         <div>
                             <div style={{ fontSize: '0.8rem', color: '#7f8c8d' }}>Số điện thoại</div>
-                            <div style={{ fontSize: '0.9rem', color: '#2c3e50' }}>{user.phone}</div>
+                            <div style={{ fontSize: '0.9rem', color: '#2c3e50' }}>{user.phone || 'Chưa cập nhật'}</div>
                         </div>
                     </div>
                     {user.address && (
@@ -61,17 +85,21 @@ const UserProfilePanel: React.FC = () => {
                             </div>
                         </div>
                     )}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <span style={{ fontSize: '1.2rem' }}>🛒</span>
-                        <div>
-                            <div style={{ fontSize: '0.8rem', color: '#7f8c8d' }}>Giỏ hàng</div>
-                            <div style={{ fontSize: '0.9rem', color: '#2c3e50' }}>{cartTotal} sản phẩm</div>
+                    {cartTotal > 0 && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                            <span style={{ fontSize: '1.2rem' }}>🛒</span>
+                            <div>
+                                <div style={{ fontSize: '0.8rem', color: '#7f8c8d' }}>Giỏ hàng</div>
+                                <div style={{ fontSize: '0.9rem', color: '#2c3e50' }}>
+                                    {`${cartTotal} sản phẩm`}
+                                </div>
+                            </div>
                         </div>
-                    </div>
+                    )}
                 </div>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
                 <button
                     onClick={() => navigate('/cart')}
                     style={{
@@ -126,10 +154,24 @@ const UserProfilePanel: React.FC = () => {
                         borderRadius: '4px',
                         cursor: 'pointer',
                         fontSize: '0.95rem',
-                        fontWeight: '500'
+                        fontWeight: '500',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '0.5rem'
                     }}
                 >
                     💬 Tin nhắn
+                    {unreadMessages > 0 && (
+                        <span style={{
+                            backgroundColor: '#e74c3c',
+                            borderRadius: '12px',
+                            padding: '2px 8px',
+                            fontSize: '0.8rem'
+                        }}>
+                            {unreadMessages}
+                        </span>
+                    )}
                 </button>
                 <button
                     onClick={logout}

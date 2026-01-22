@@ -100,7 +100,8 @@ const AdminDashboardPage: React.FC = () => {
                 backgroundColor: '#2c3e50',
                 color: 'white',
                 padding: '2rem 1rem',
-                position: 'fixed',
+                position: 'sticky',
+                top: 0,
                 height: '100vh',
                 overflowY: 'auto'
             }}>

@@ -101,7 +101,7 @@ const ForgotPasswordPage: React.FC = () => {
                             {window.location.origin}/reset-password?token={resetToken}
                         </Link>
                         <p style={{ fontSize: '0.8rem', marginTop: '0.5rem', color: '#7f8c8d' }}>
-                            Trong production, link này sẽ được gửi qua email
+
                         </p>
                     </div>
                 )}

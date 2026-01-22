@@ -10,7 +10,7 @@ export class AuthService {
     async register(data: RegisterRequest): Promise<AuthResponse> {
         const existingUser = db.getUserByEmail(data.email);
         if (existingUser) {
-            throw new Error('Email already exists');
+            throw new Error('Email đã tồn tại');
         }
 
         const hashedPassword = await bcrypt.hash(data.password, 10);
@@ -21,7 +21,7 @@ export class AuthService {
             password: hashedPassword,
             name: data.name,
             phone: data.phone,
-            role: data.role,
+            role: (data.role || 'user') as 'user' | 'staff' | 'admin',
             address: data.address,
             createdAt: new Date()
         };
@@ -37,12 +37,12 @@ export class AuthService {
     async login(data: AuthRequest): Promise<AuthResponse> {
         const user = db.getUserByEmail(data.email);
         if (!user) {
-            throw new Error('Invalid credentials');
+            throw new Error('Email hoặc mật khẩu không đúng');
         }
 
         const isValidPassword = await bcrypt.compare(data.password, user.password);
         if (!isValidPassword) {
-            throw new Error('Invalid credentials');
+            throw new Error('Email hoặc mật khẩu không đúng');
         }
 
         const token = this.generateToken(user.id);
@@ -59,7 +59,7 @@ export class AuthService {
         try {
             return jwt.verify(token, JWT_SECRET) as { userId: string };
         } catch (error) {
-            throw new Error('Invalid token');
+            throw new Error('Token không hợp lệ');
         }
     }
 

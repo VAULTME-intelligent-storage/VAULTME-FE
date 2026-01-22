@@ -35,3 +35,6 @@ export const USER_ROLES = {
     BUYER: 'buyer',
     SELLER: 'seller'
 } as const;
+
+// Theme constants for easy customization
+export const PAGE_BACKGROUND_COLOR = '#eef3bf';

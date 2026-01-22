@@ -12,7 +12,6 @@ const RegisterPage: React.FC = () => {
     const [showPassword, setShowPassword] = useState(false);
     const [name, setName] = useState('');
     const [phone, setPhone] = useState('');
-    const [role, setRole] = useState<'user' | 'staff' | 'admin'>('user');
     const [address, setAddress] = useState('');
     const [acceptTerms, setAcceptTerms] = useState(false);
     const [error, setError] = useState('');
@@ -89,7 +88,6 @@ const RegisterPage: React.FC = () => {
                     password,
                     name,
                     phone,
-                    role,
                     address: address || undefined
                 })
             });
@@ -288,18 +286,6 @@ const RegisterPage: React.FC = () => {
                             </p>
                         )}
                     </div>
-
-                    <Select
-                        value={role}
-                        onChange={(value) => setRole(value as 'user' | 'staff' | 'admin')}
-                        options={[
-                            { value: 'user', label: 'Người mua - Tìm kiếm và mua vật liệu xây dựng' },
-                            { value: 'staff', label: 'Nhân viên - Quản lý sản phẩm và đơn hàng' },
-                            { value: 'admin', label: 'Quản trị viên - Quản lý toàn hệ thống' }
-                        ]}
-                        label="Vai trò"
-                        required
-                    />
 
                     <Input
                         type="text"

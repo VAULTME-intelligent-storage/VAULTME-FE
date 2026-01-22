@@ -8,6 +8,7 @@ interface InputProps {
     label?: string;
     required?: boolean;
     disabled?: boolean;
+    style?: React.CSSProperties;
 }
 
 const Input: React.FC<InputProps> = ({
@@ -17,7 +18,8 @@ const Input: React.FC<InputProps> = ({
     placeholder,
     label,
     required = false,
-    disabled = false
+    disabled = false,
+    style
 }) => {
     return (
         <div style={{ marginBottom: '1rem' }}>
@@ -47,7 +49,8 @@ const Input: React.FC<InputProps> = ({
                     fontSize: '1rem',
                     outline: 'none',
                     backgroundColor: disabled ? '#ecf0f1' : 'white',
-                    cursor: disabled ? 'not-allowed' : 'text'
+                    cursor: disabled ? 'not-allowed' : 'text',
+                    ...style
                 }}
                 onFocus={(e) => {
                     if (!disabled) {

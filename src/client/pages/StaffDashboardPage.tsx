@@ -141,7 +141,8 @@ const StaffDashboardPage: React.FC = () => {
                 backgroundColor: '#34495e',
                 color: 'white',
                 padding: '2rem 1rem',
-                position: 'fixed',
+                position: 'sticky',
+                top: 0,
                 height: '100vh',
                 overflowY: 'auto'
             }}>
