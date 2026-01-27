@@ -65,7 +65,7 @@ const Footer = () => (
 
       <div className="mt-12 grid gap-10 md:grid-cols-2 lg:grid-cols-4">
         <div>
-          <p className="text-xl font-semibold text-white">Vật Liệu Pro</p>
+          <p className="text-xl font-semibold text-white">Material Hub</p>
           <p className="mt-3 text-sm text-slate-300">
             Nền tảng trung gian giúp đội dự án mua sắm xi măng, thép, sơn, M&E và hơn 60.000 danh mục vật tư một cách minh bạch.
           </p>
@@ -118,7 +118,7 @@ const Footer = () => (
       </div>
 
       <div className="mt-12 flex flex-col gap-4 border-t border-white/10 pt-6 text-sm text-slate-400 sm:flex-row sm:items-center sm:justify-between">
-        <p>© 2026 Vật Liệu Pro. Bảo lưu mọi quyền.</p>
+        <p>© 2026 Material Hub. Bảo lưu mọi quyền.</p>
         <div className="flex flex-wrap gap-4">
           <Link className="transition hover:text-white" to="/terms">
             Điều khoản sử dụng

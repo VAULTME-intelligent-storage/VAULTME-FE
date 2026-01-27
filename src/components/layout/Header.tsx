@@ -80,7 +80,7 @@ const Header = () => {
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900 text-sm font-bold text-white">
               VL
             </span>
-            <span className="font-display text-xl tracking-tight">Vật Liệu Pro</span>
+            <span className="font-display text-xl tracking-tight">Material Hub</span>
           </Link>
 
           <div className="hidden flex-1 items-center md:flex">

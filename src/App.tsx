@@ -59,7 +59,7 @@ const App = () => {
     <AuthProvider>
       <CartProvider>
         <BrowserRouter>
-          <Suspense fallback={<LoadingScreen message="Đang tải giao diện Vật Liệu Pro..." />}>
+          <Suspense fallback={<LoadingScreen message="Đang tải giao diện Material Hub..." />}>
             <Routes>
               <Route element={<LayoutWrapper />}>
                 <Route index element={<HomePage />} />

@@ -30,7 +30,7 @@ const LoginPage = () => {
       <div className="grid w-full max-w-4xl gap-0 overflow-hidden rounded-[36px] border border-white/10 bg-white/5 text-white shadow-2xl shadow-slate-900/30 backdrop-blur-lg lg:grid-cols-[1.1fr,0.9fr]">
         <div className="hidden flex-col justify-between border-r border-white/10 p-8 lg:flex">
           <div>
-            <p className="text-xs uppercase tracking-[0.5em] text-secondary">Vật Liệu Pro</p>
+            <p className="text-xs uppercase tracking-[0.5em] text-secondary">Material Hub</p>
             <h1 className="mt-4 text-3xl font-semibold">Trung tâm đăng nhập</h1>
             <p className="mt-2 text-sm text-white/80">Truy cập bảng điều khiển để theo dõi RFQ, đơn hàng và nhà cung cấp.</p>
           </div>
