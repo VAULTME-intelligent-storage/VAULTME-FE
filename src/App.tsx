@@ -15,6 +15,7 @@ const SupplierDashboardPage = lazy(() => import("./pages/SupplierDashboardPage")
 const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const RegisterPage = lazy(() => import("./pages/RegisterPage"));
+const VerifyEmailPage = lazy(() => import("./pages/VerifyEmailPage"));
 
 const LoadingScreen = ({ message = "Đang tải dữ liệu..." }: { message?: string }) => (
   <div className="flex min-h-[200px] items-center justify-center text-sm text-slate-500">{message}</div>
@@ -103,6 +104,7 @@ const App = () => {
 
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
+              <Route path="/verify-email" element={<VerifyEmailPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>

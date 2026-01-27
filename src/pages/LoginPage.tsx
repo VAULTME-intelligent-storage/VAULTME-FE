@@ -1,17 +1,9 @@
 import { FormEvent, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Button from "../components/common/Button";
 import Input from "../components/common/Input";
 import { useAuth } from "../context/AuthContext";
 import type { AppRole } from "../context/AuthContext";
-
-interface DemoAccount {
-  label: string;
-  role: AppRole;
-  email: string;
-  password: string;
-  note: string;
-}
 
 const ROLE_DESTINATIONS: Record<AppRole, string> = {
   admin: "/admin",
@@ -19,35 +11,11 @@ const ROLE_DESTINATIONS: Record<AppRole, string> = {
   buyer: "/my-account",
 };
 
-const DEMO_ACCOUNTS: DemoAccount[] = [
-  {
-    label: "Admin",
-    role: "admin",
-    email: "admin@vatlieu.pro",
-    password: "123456",
-    note: "Full access",
-  },
-  {
-    label: "Supplier",
-    role: "supplier",
-    email: "nhacungcap@vatlieu.pro",
-    password: "123456",
-    note: "Manage products & orders",
-  },
-  {
-    label: "Buyer",
-    role: "buyer",
-    email: "nguoimua@vatlieu.pro",
-    password: "123456",
-    note: "Buy & view history",
-  },
-];
-
 const LoginPage = () => {
   const { login, isAuthenticating, role } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState(DEMO_ACCOUNTS[0].email);
-  const [password, setPassword] = useState(DEMO_ACCOUNTS[0].password);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | undefined>();
 
   useEffect(() => {
@@ -85,8 +53,8 @@ const LoginPage = () => {
             <div className="rounded-3xl border border-white/10 bg-white/5 p-4">
               <p className="text-xs uppercase tracking-[0.35em] text-secondary">Quy trình</p>
               <ul className="mt-3 space-y-2 text-white/90">
-                <li>• Chọn tài khoản demo phù hợp vai trò của bạn.</li>
-                <li>• Mật khẩu mặc định: 123456.</li>
+                <li>• Nhập email doanh nghiệp và mật khẩu được cấp.</li>
+                <li>• Đảm bảo thông tin đăng nhập được bảo mật.</li>
                 <li>• Đăng nhập để mở đúng khu vực quản trị.</li>
               </ul>
             </div>
@@ -96,11 +64,20 @@ const LoginPage = () => {
           </div>
         </div>
         <div className="flex w-full flex-col gap-8 bg-white p-10 text-slate-900">
+          <div className="flex justify-end">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-primary/50 hover:text-primary"
+            >
+              <span aria-hidden="true">←</span>
+              Về trang chủ
+            </Link>
+          </div>
           <div>
             <p className="text-xs uppercase tracking-[0.4em] text-secondary">Đăng nhập</p>
             <h2 className="mt-3 text-3xl font-semibold">Truy cập bảng điều khiển</h2>
             <p className="mt-2 text-sm text-slate-500">
-              Điền email demo và mật khẩu mặc định để thử nghiệm phân quyền buyer / supplier / admin.
+              Điền thông tin đăng nhập do quản trị viên cung cấp để truy cập đúng phân hệ (buyer / supplier / admin).
             </p>
           </div>
 
@@ -110,7 +87,6 @@ const LoginPage = () => {
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="admin@vatlieu.pro"
               autoComplete="email"
               required
             />
@@ -119,7 +95,6 @@ const LoginPage = () => {
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="123456"
               autoComplete="current-password"
               required
             />
@@ -131,31 +106,6 @@ const LoginPage = () => {
             </Button>
           </form>
 
-          <div className="rounded-3xl bg-slate-100/90 p-4 text-sm text-slate-600 shadow-inner">
-            <div className="flex items-center justify-between">
-              <p className="text-xs uppercase tracking-[0.35em] text-secondary">Tài khoản demo</p>
-              <span className="text-xs text-slate-500">Mật khẩu chung: 123456</span>
-            </div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-3">
-              {DEMO_ACCOUNTS.map((account) => (
-                <button
-                  type="button"
-                  key={account.role}
-                  onClick={() => {
-                    setEmail(account.email);
-                    setPassword(account.password);
-                  }}
-                  className="group rounded-2xl border border-slate-200 bg-white p-3 text-left shadow-sm transition hover:border-secondary/50 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-secondary/60"
-                >
-                  <p className="text-xs uppercase tracking-wide text-secondary">{account.label}</p>
-                  <p className="mt-1 text-sm font-semibold text-slate-900">{account.email}</p>
-                  <p className="text-xs text-slate-500">
-                    {account.note} · <span className="font-mono">123456</span>
-                  </p>
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
     </div>

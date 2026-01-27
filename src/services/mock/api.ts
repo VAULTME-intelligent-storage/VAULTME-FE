@@ -20,9 +20,17 @@ const NETWORK_DELAY_MS = 300;
 const productStore: Product[] = [...PRODUCTS];
 let rfqStore: RFQ[] = [...RFQS];
 const orderStore: MockOrder[] = [];
+const pendingRegistrations: PendingRegistration[] = [];
+const MOCK_OTP_CODE = "123456";
 
 const delay = (ms = NETWORK_DELAY_MS) => new Promise((resolve) => setTimeout(resolve, ms));
 const deepClone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
+
+interface PendingRegistration {
+  tempId: string;
+  payload: RegisterPayload;
+  createdAt: string;
+}
 
 export interface GetProductParams {
   danhMuc?: ProductCategory;
@@ -39,6 +47,20 @@ export interface LoginPayload {
 export interface LoginResponse {
   token: string;
   user: User;
+}
+
+export interface RegisterPayload {
+  congTy: string;
+  hoTen: string;
+  email: string;
+  dienThoai: string;
+  vaiTro?: UserRole;
+  password: string;
+}
+
+export interface RegisterResponse {
+  status: "pending_verification";
+  tempId: string;
 }
 
 export interface CreateRFQInput {
@@ -198,6 +220,98 @@ export const login = async ({ email, password }: LoginPayload): Promise<LoginRes
   return {
     token: `token-gia-dinh-${user.id}-${Date.now()}`,
     user: deepClone(user),
+  };
+};
+
+export const register = async (payload: RegisterPayload): Promise<RegisterResponse> => {
+  await delay();
+  const normalizedEmail = payload.email.trim().toLowerCase();
+  const duplicateUser = USERS.find((item) => item.email.toLowerCase() === normalizedEmail);
+  const normalizedPassword = payload.password.trim();
+
+  if (duplicateUser) {
+    throw new Error("Email này đã có tài khoản hoạt động trong hệ thống mô phỏng.");
+  }
+
+  if (normalizedPassword.length < 6) {
+    throw new Error("Mật khẩu phải từ 6 ký tự.");
+  }
+
+  const tempId = `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const sanitizedPayload: RegisterPayload = {
+    congTy: payload.congTy.trim(),
+    hoTen: payload.hoTen.trim(),
+    email: normalizedEmail,
+    dienThoai: payload.dienThoai.trim(),
+    vaiTro: payload.vaiTro || "nguoi_mua",
+    password: normalizedPassword,
+  };
+
+  const existingPendingIndex = pendingRegistrations.findIndex(
+    (item) => item.payload.email === normalizedEmail
+  );
+  if (existingPendingIndex >= 0) {
+    pendingRegistrations.splice(existingPendingIndex, 1);
+  }
+
+  pendingRegistrations.push({
+    tempId,
+    payload: sanitizedPayload,
+    createdAt: new Date().toISOString(),
+  });
+
+  if (typeof console !== "undefined") {
+    const logMessage = `EMAIL SENT TO ${sanitizedPayload.email}: Your code is ${MOCK_OTP_CODE}`;
+    const passwordLog = `[MOCK] PASSWORD CAPTURED FOR ${sanitizedPayload.email}: ${sanitizedPayload.password}`;
+    console.info ? console.info(logMessage) : console.log(logMessage);
+    console.info ? console.info(passwordLog) : console.log(passwordLog);
+  }
+
+  return {
+    status: "pending_verification",
+    tempId,
+  };
+};
+
+export const verifyOtp = async (tempId: string, otpCode: string): Promise<LoginResponse> => {
+  await delay();
+  if (otpCode.trim() !== MOCK_OTP_CODE) {
+    throw new Error("Mã xác nhận không đúng");
+  }
+
+  const pendingIndex = pendingRegistrations.findIndex((item) => item.tempId === tempId);
+  if (pendingIndex < 0) {
+    throw new Error("Phiên xác thực đã hết hạn hoặc không tồn tại.");
+  }
+
+  const pendingEntry = pendingRegistrations[pendingIndex];
+  pendingRegistrations.splice(pendingIndex, 1);
+
+  const baseRole = pendingEntry.payload.vaiTro || "nguoi_mua";
+  const newUser: User = {
+    id: `user-mo-phong-${Date.now()}`,
+    hoTen: pendingEntry.payload.hoTen || "Người dùng mới",
+    email: pendingEntry.payload.email,
+    dienThoai: pendingEntry.payload.dienThoai || "",
+    vaiTro: baseRole,
+    congTy: pendingEntry.payload.congTy || "Doanh nghiệp mới",
+    diaChi: "Đang cập nhật",
+    logo: "https://cdn.vlxdpro.vn/logos/default-avatar.svg",
+    trangThai: "dang_hoat_dong",
+    lanDangNhapGanNhat: new Date().toISOString(),
+    permissions:
+      baseRole === "nha_cung_cap"
+        ? ["Manage own products", "View own orders"]
+        : baseRole === "admin"
+        ? ["Full access"]
+        : ["Buy", "View history"],
+  };
+
+  USERS.push(newUser);
+
+  return {
+    token: `token-gia-dinh-${newUser.id}-${Date.now()}`,
+    user: deepClone(newUser),
   };
 };
 
