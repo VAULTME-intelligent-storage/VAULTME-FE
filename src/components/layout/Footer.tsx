@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 const CTA_STATS = [
   { label: "Nhà cung cấp thẩm định", value: "5.200+" },
@@ -26,42 +26,50 @@ const CONTACT_INFO = [
   "Văn phòng: 18 Nguyễn Trãi, Q.1, TP.HCM",
 ];
 
-const Footer = () => (
-  <footer className="mt-10 text-slate-100">
-    <div className="mx-auto max-w-7xl px-4 pb-10 pt-16 sm:px-6 lg:px-10">
-      <div className="grid gap-8 rounded-[32px] border border-white/15 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-8 text-left shadow-2xl shadow-slate-900/30 lg:grid-cols-[1.2fr,0.8fr]">
-        <div>
-          <p className="text-sm uppercase tracking-[0.4em] text-primary">Tăng tốc chuỗi cung ứng</p>
-          <h2 className="mt-3 font-display text-3xl font-semibold leading-tight">
-            Kết nối nhà mua & nhà cung cấp vật liệu xây dựng trong cùng một không gian số.
-          </h2>
-          <p className="mt-3 text-sm text-slate-300">
-            Đội ngũ vận hành 24/7 hỗ trợ kiểm định, thương lượng và điều phối giao nhận để bạn tập trung vào thi công.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              to="/register"
-              className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary/30 transition hover:bg-primary/90"
-            >
-              Đăng ký trở thành đối tác
-            </Link>
-            <Link
-              to="/products"
-              className="rounded-full border border-white/20 px-6 py-3 text-sm font-semibold text-white/80 transition hover:border-white hover:text-white"
-            >
-              Khám phá marketplace
-            </Link>
-          </div>
-        </div>
-        <div className="grid gap-4 rounded-3xl bg-white/5 p-5 backdrop-blur">
-          {CTA_STATS.map((stat) => (
-            <div key={stat.label} className="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <p className="text-sm text-slate-300">{stat.label}</p>
-              <p className="mt-1 text-2xl font-semibold text-white">{stat.value}</p>
+const DASHBOARD_PREFIXES = ["/my-account", "/supplier", "/admin"];
+
+const Footer = () => {
+  const { pathname } = useLocation();
+  const hideHeroCTA = DASHBOARD_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+
+  return (
+    <footer className="mt-10 text-slate-100">
+      <div className="mx-auto max-w-7xl px-4 pb-10 pt-16 sm:px-6 lg:px-10">
+        {!hideHeroCTA && (
+          <div className="grid gap-8 rounded-[32px] border border-white/15 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-8 text-left shadow-2xl shadow-slate-900/30 lg:grid-cols-[1.2fr,0.8fr]">
+            <div>
+              <p className="text-sm uppercase tracking-[0.4em] text-primary">Tăng tốc chuỗi cung ứng</p>
+              <h2 className="mt-3 font-display text-3xl font-semibold leading-tight">
+                Kết nối nhà mua & nhà cung cấp vật liệu xây dựng trong cùng một không gian số.
+              </h2>
+              <p className="mt-3 text-sm text-slate-300">
+                Đội ngũ vận hành 24/7 hỗ trợ kiểm định, thương lượng và điều phối giao nhận để bạn tập trung vào thi công.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link
+                  to="/register"
+                  className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary/30 transition hover:bg-primary/90"
+                >
+                  Đăng ký trở thành đối tác
+                </Link>
+                <Link
+                  to="/products"
+                  className="rounded-full border border-white/20 px-6 py-3 text-sm font-semibold text-white/80 transition hover:border-white hover:text-white"
+                >
+                  Khám phá marketplace
+                </Link>
+              </div>
             </div>
-          ))}
-        </div>
-      </div>
+            <div className="grid gap-4 rounded-3xl bg-white/5 p-5 backdrop-blur">
+              {CTA_STATS.map((stat) => (
+                <div key={stat.label} className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                  <p className="text-sm text-slate-300">{stat.label}</p>
+                  <p className="mt-1 text-2xl font-semibold text-white">{stat.value}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
       <div className="mt-12 grid gap-10 md:grid-cols-2 lg:grid-cols-4">
         <div>
@@ -133,6 +141,7 @@ const Footer = () => (
       </div>
     </div>
   </footer>
-);
+  );
+};
 
 export default Footer;

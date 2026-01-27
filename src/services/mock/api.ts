@@ -6,11 +6,14 @@ import {
   RFQStatus,
   Product,
   ProductCategory,
+  ProductStatus,
   SupplierBid,
   User,
   UserRole,
   USERS,
 } from "./data";
+
+export type { Product, ProductStatus } from "./data";
 
 // API mô phỏng với độ trễ cố định để giả lập mạng thực tế
 const NETWORK_DELAY_MS = 300;
@@ -18,17 +21,19 @@ const productStore: Product[] = [...PRODUCTS];
 let rfqStore: RFQ[] = [...RFQS];
 const orderStore: MockOrder[] = [];
 
-const delay = () => new Promise((resolve) => setTimeout(resolve, NETWORK_DELAY_MS));
+const delay = (ms = NETWORK_DELAY_MS) => new Promise((resolve) => setTimeout(resolve, ms));
 const deepClone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
 export interface GetProductParams {
   danhMuc?: ProductCategory;
   tuKhoa?: string;
   nhaCungCapId?: string;
+  status?: ProductStatus;
 }
 
 export interface LoginPayload {
   email: string;
+  password: string;
 }
 
 export interface LoginResponse {
@@ -90,16 +95,17 @@ export interface CreateProductPayload {
 // Lọc sản phẩm dựa trên danh mục, nhà cung cấp hoặc từ khóa tiếng Việt
 export const getProducts = async (params?: GetProductParams): Promise<Product[]> => {
   await delay();
-  const { danhMuc, tuKhoa, nhaCungCapId } = params || {};
+  const { danhMuc, tuKhoa, nhaCungCapId, status } = params || {};
 
   const filtered = productStore.filter((product) => {
     const matchCategory = danhMuc ? product.danhMuc === danhMuc : true;
     const matchSupplier = nhaCungCapId ? product.nhaCungCapId === nhaCungCapId : true;
+    const matchStatus = status ? product.status === status : true;
     const matchKeyword = tuKhoa
       ? product.ten.toLowerCase().includes(tuKhoa.toLowerCase()) ||
         product.moTaNgan.toLowerCase().includes(tuKhoa.toLowerCase())
       : true;
-    return matchCategory && matchSupplier && matchKeyword;
+    return matchCategory && matchSupplier && matchKeyword && matchStatus;
   });
 
   return deepClone(filtered);
@@ -131,6 +137,8 @@ export const addProduct = async (payload: CreateProductPayload): Promise<Product
     hinhAnh: payload.hinhAnh || "https://cdn.vlxdpro.vn/placeholder-product.jpg",
     moTaNgan: payload.moTaNgan || "Sản phẩm do nhà cung cấp cập nhật thủ công.",
     thongSo: payload.thongSo?.length ? payload.thongSo : ["Đang cập nhật"],
+    status: "pending",
+    createdAt: new Date().toISOString(),
   };
 
   productStore.unshift(newProduct);
@@ -145,6 +153,26 @@ export const deleteProduct = async (productId: string): Promise<void> => {
   }
 };
 
+export const approveProduct = async (productId: string): Promise<Product | undefined> => {
+  await delay();
+  const target = productStore.find((product) => product.id === productId);
+  if (!target) {
+    return undefined;
+  }
+  target.status = "active";
+  return deepClone(target);
+};
+
+export const rejectProduct = async (productId: string): Promise<Product | undefined> => {
+  await delay();
+  const target = productStore.find((product) => product.id === productId);
+  if (!target) {
+    return undefined;
+  }
+  target.status = "rejected";
+  return deepClone(target);
+};
+
 // Truy vấn người dùng theo vai trò nhằm cấu hình phân quyền client
 export const getUsers = async (role?: UserRole): Promise<User[]> => {
   await delay();
@@ -153,12 +181,18 @@ export const getUsers = async (role?: UserRole): Promise<User[]> => {
 };
 
 // Đăng nhập giả lập dựa trên email duy nhất, trả về token tượng trưng
-export const login = async ({ email }: LoginPayload): Promise<LoginResponse> => {
-  await delay();
-  const user = USERS.find((item) => item.email.toLowerCase() === email.toLowerCase());
+export const login = async ({ email, password }: LoginPayload): Promise<LoginResponse> => {
+  await delay(500);
+  const normalizedEmail = email.trim().toLowerCase();
+  const normalizedPassword = password.trim();
+  const user = USERS.find((item) => item.email.toLowerCase() === normalizedEmail);
 
   if (!user) {
     throw new Error("Tài khoản không tồn tại trong hệ thống mô phỏng.");
+  }
+
+  if (normalizedPassword !== "123456") {
+    throw new Error("Mật khẩu mô phỏng phải là 123456.");
   }
 
   return {

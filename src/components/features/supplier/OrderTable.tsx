@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Button from "../../common/Button";
 import StatusBadge from "../../common/StatusBadge";
 import { useAuth } from "../../../context/AuthContext";
 import { getOrders, getSupplierProducts, updateOrderStatus, type MockOrder } from "../../../services/mock/api";
@@ -7,9 +6,20 @@ import type { Product } from "../../../services/mock/data";
 
 const statusMeta: Record<MockOrder["trangThai"], { label: string; variant: Parameters<typeof StatusBadge>[0]["variant"] }> = {
   cho_xu_ly: { label: "Chờ xác nhận", variant: "warning" },
-  da_xac_nhan: { label: "Đã xác nhận", variant: "info" },
-  dang_giao: { label: "Đang giao", variant: "success" },
+  da_xac_nhan: { label: "Đã giao", variant: "success" },
+  dang_giao: { label: "Đang giao", variant: "info" },
   da_huy: { label: "Đã hủy", variant: "danger" },
+};
+
+const PROGRESSION: Array<Extract<MockOrder["trangThai"], "cho_xu_ly" | "dang_giao" | "da_xac_nhan">> = [
+  "cho_xu_ly",
+  "dang_giao",
+  "da_xac_nhan",
+];
+
+const getProgressIndex = (status: MockOrder["trangThai"]) => {
+  const index = PROGRESSION.indexOf(status as (typeof PROGRESSION)[number]);
+  return index === -1 ? PROGRESSION.length : index;
 };
 
 const OrderTable = () => {
@@ -88,7 +98,7 @@ const OrderTable = () => {
       </div>
 
       <div className="mt-6 overflow-x-auto">
-        <table className="min-w-full text-sm">
+        <table className="min-w-full border-collapse text-sm">
           <thead className="bg-gray-50 text-left text-[0.7rem] font-semibold uppercase tracking-[0.3em] text-gray-500">
             <tr>
               <th className="px-5 py-4">Mã đơn</th>
@@ -116,7 +126,7 @@ const OrderTable = () => {
               supplierOrders.map((order) => (
                 <tr
                   key={order.id}
-                  className="border-b border-gray-100 transition hover:bg-gray-50 last:border-0"
+                  className="border-b border-gray-100 transition hover:bg-gray-50 even:bg-gray-50 last:border-0"
                 >
                   <td className="px-5 py-4 font-semibold text-slate-900">{order.id}</td>
                   <td className="px-5 py-4">
@@ -130,28 +140,40 @@ const OrderTable = () => {
                     {order.tongGiaTri.toLocaleString("vi-VN", { style: "currency", currency: "VND" })}
                   </td>
                   <td className="px-5 py-4">
-                    <StatusBadge label={statusMeta[order.trangThai].label} variant={statusMeta[order.trangThai].variant} />
+                    {order.trangThai === "da_huy" ? (
+                      <StatusBadge
+                        label={statusMeta[order.trangThai].label}
+                        variant={statusMeta[order.trangThai].variant}
+                      />
+                    ) : (
+                      <div className="flex flex-col gap-2">
+                        <StatusBadge
+                          label={statusMeta[order.trangThai].label}
+                          variant={statusMeta[order.trangThai].variant}
+                        />
+                        <select
+                          value={order.trangThai}
+                          onChange={(event) =>
+                            handleStatusChange(order.id, event.target.value as MockOrder["trangThai"])
+                          }
+                          disabled={updating === order.id}
+                          className="rounded-2xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 focus:border-secondary focus:outline-none"
+                        >
+                          {PROGRESSION.map((status) => (
+                            <option
+                              key={status}
+                              value={status}
+                              disabled={PROGRESSION.indexOf(status) < getProgressIndex(order.trangThai)}
+                            >
+                              {statusMeta[status].label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
                   </td>
-                  <td className="px-5 py-4">
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        className="px-4 py-2"
-                        disabled={order.trangThai !== "cho_xu_ly" || updating === order.id}
-                        onClick={() => handleStatusChange(order.id, "da_xac_nhan")}
-                      >
-                        {updating === order.id ? "Đang cập nhật" : "Xác nhận"}
-                      </Button>
-                      <Button
-                        type="button"
-                        className="px-4 py-2"
-                        disabled={order.trangThai !== "da_xac_nhan" || updating === order.id}
-                        onClick={() => handleStatusChange(order.id, "dang_giao")}
-                      >
-                        Gửi hàng
-                      </Button>
-                    </div>
+                  <td className="px-5 py-4 text-sm text-slate-500">
+                    {order.trangThai === "da_huy" ? "Đơn đã hủy" : "Chọn trạng thái kế tiếp để cập nhật"}
                   </td>
                 </tr>
               ))

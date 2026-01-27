@@ -86,7 +86,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           throw new Error("Vui lòng nhập đầy đủ email và mật khẩu mô phỏng.");
         }
 
-        const response = await mockLogin({ email });
+        const response = await mockLogin({ email, password });
         setUser(response.user);
         setToken(response.token);
         persistState({ token: response.token, user: response.user });

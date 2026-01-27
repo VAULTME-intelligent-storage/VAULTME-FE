@@ -77,9 +77,11 @@ const Header = () => {
       <div className="border-b border-white/5 bg-white/95 text-slate-900 shadow-lg shadow-slate-900/5 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-4 py-3 sm:px-6 lg:px-10">
           <Link className="flex items-center gap-3 text-lg font-bold text-slate-900" to="/">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900 text-sm font-bold text-white">
-              VL
-            </span>
+            <img
+              src="/assets/branding/material.png"
+              alt="Material Hub"
+              className="h-11 w-11 rounded-2xl object-cover"
+            />
             <span className="font-display text-xl tracking-tight">Material Hub</span>
           </Link>
 

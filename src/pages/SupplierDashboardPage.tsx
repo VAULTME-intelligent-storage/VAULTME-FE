@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import {
-  CheckCircle2,
   CircleDollarSign,
   ClipboardList,
   FileText,
   LayoutDashboard,
-  MailCheck,
   Package,
   ShoppingBag,
 } from "lucide-react";
@@ -14,9 +12,9 @@ import type { LucideIcon } from "lucide-react";
 import { Navigate, NavLink, Route, Routes } from "react-router-dom";
 import StatusBadge from "../components/common/StatusBadge";
 import { useAuth } from "../context/AuthContext";
-import { getOrders, getRFQs, MockOrder } from "../services/mock/api";
+import { getOrders, getRFQs, getSupplierProducts, MockOrder } from "../services/mock/api";
 import { PRODUCTS } from "../services/mock/data";
-import type { RFQ, RFQStatus } from "../services/mock/data";
+import type { Product, RFQ, RFQStatus } from "../services/mock/data";
 import ProductTable from "../components/features/supplier/ProductTable";
 import OrderTable from "../components/features/supplier/OrderTable";
 import RFQKanban from "../components/features/supplier/RFQKanban";
@@ -55,26 +53,23 @@ const RFQ_STATUS_META: Record<RFQStatus, { label: string; variant: StatusBadgeVa
   dong: { label: "Đã chốt", variant: "success" },
 };
 
-const PRODUCT_SUPPLIER_MAP = PRODUCTS.reduce<Record<string, string>>((acc, product) => {
-  acc[product.id] = product.nhaCungCapId;
-  return acc;
-}, {});
-
 interface OverviewProps {
   loading: boolean;
-  totalRevenue: number;
-  totalOrders: number;
+  monthlyRevenue: number;
+  newOrdersCount: number;
+  outOfStockCount: number;
   rfqBoardGroups: Record<RfqColumnId, RFQ[]>;
-  relevantOrders: MockOrder[];
+  recentOrders: MockOrder[];
   renderRFQCard: (rfq: RFQ) => JSX.Element;
 }
 
 const SupplierOverview = ({
   loading,
-  totalRevenue,
-  totalOrders,
+  monthlyRevenue,
+  newOrdersCount,
+  outOfStockCount,
   rfqBoardGroups,
-  relevantOrders,
+  recentOrders,
   renderRFQCard,
 }: OverviewProps) => {
   if (loading) {
@@ -87,36 +82,28 @@ const SupplierOverview = ({
 
   const statCards = [
     {
-      label: "Tổng doanh thu ước tính",
-      value: totalRevenue.toLocaleString("vi-VN", { style: "currency", currency: "VND" }),
-      helper: "Tích lũy từ các đơn đã chốt",
+      label: "Doanh thu tháng",
+      value: monthlyRevenue.toLocaleString("vi-VN", { style: "currency", currency: "VND" }),
+      helper: "Tổng giá trị đơn trong tháng hiện tại",
       icon: CircleDollarSign,
       iconColor: "text-primary",
-      valueColor: "text-gray-900",
+      valueColor: "text-slate-900",
     },
     {
-      label: "Đơn hàng đang theo dõi",
-      value: totalOrders.toLocaleString("vi-VN"),
-      helper: "Bao gồm mọi trạng thái",
+      label: "Đơn hàng mới",
+      value: newOrdersCount.toLocaleString("vi-VN"),
+      helper: "Đang chờ xác nhận",
       icon: ClipboardList,
       iconColor: "text-secondary",
-      valueColor: "text-gray-900",
+      valueColor: "text-slate-900",
     },
     {
-      label: "RFQ mới cần xử lý",
-      value: rfqBoardGroups.moi.length.toLocaleString("vi-VN"),
-      helper: "Đang ở cột 'Mới'",
-      icon: MailCheck,
-      iconColor: "text-amber-500",
-      valueColor: "text-amber-500",
-    },
-    {
-      label: "RFQ đã chốt",
-      value: rfqBoardGroups.dong.length.toLocaleString("vi-VN"),
-      helper: "Đã chuyển thành đơn",
-      icon: CheckCircle2,
-      iconColor: "text-emerald-500",
-      valueColor: "text-emerald-500",
+      label: "Sản phẩm hết hàng",
+      value: outOfStockCount.toLocaleString("vi-VN"),
+      helper: "Cần bổ sung tồn kho",
+      icon: Package,
+      iconColor: "text-rose-500",
+      valueColor: "text-rose-500",
     },
   ];
 
@@ -177,7 +164,7 @@ const SupplierOverview = ({
           <p className="text-sm text-slate-500">Liên kết trực tiếp từ RFQ đã báo giá.</p>
         </div>
         <div className="mt-6 overflow-x-auto">
-          <table className="min-w-full text-sm">
+          <table className="min-w-full border-collapse text-sm">
             <thead className="bg-gray-50 text-left text-[0.7rem] font-semibold uppercase tracking-[0.3em] text-gray-500">
               <tr>
                 <th className="px-6 py-4">Mã đơn</th>
@@ -187,17 +174,17 @@ const SupplierOverview = ({
               </tr>
             </thead>
             <tbody className="text-slate-700">
-              {relevantOrders.length === 0 ? (
+              {recentOrders.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="px-6 py-6 text-center text-slate-500">
                     Chưa có đơn hàng cho nhà cung cấp này.
                   </td>
                 </tr>
               ) : (
-                relevantOrders.map((order) => (
+                recentOrders.map((order) => (
                   <tr
                     key={order.id}
-                    className="border-b border-gray-100 transition hover:bg-gray-50 last:border-none"
+                    className="border-b border-gray-100 transition hover:bg-gray-50 even:bg-gray-50 last:border-none"
                   >
                     <td className="px-6 py-4 font-semibold text-slate-900">{order.id}</td>
                     <td className="px-6 py-4">
@@ -230,6 +217,7 @@ const SupplierDashboardPage = () => {
   const { user, role } = useAuth();
   const [rfqs, setRfqs] = useState<RFQ[]>([]);
   const [orders, setOrders] = useState<MockOrder[]>([]);
+  const [supplierProducts, setSupplierProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -241,12 +229,17 @@ const SupplierDashboardPage = () => {
       }
       setLoading(true);
       try {
-        const [rfqData, orderData] = await Promise.all([getRFQs(), getOrders()]);
+        const [rfqData, orderData, productData] = await Promise.all([
+          getRFQs(),
+          getOrders(),
+          getSupplierProducts(user.id),
+        ]);
         if (!isMounted) {
           return;
         }
         setRfqs(rfqData);
         setOrders(orderData);
+        setSupplierProducts(productData);
       } catch (error) {
         console.error("Không thể tải dữ liệu supplier", error);
       } finally {
@@ -261,6 +254,17 @@ const SupplierDashboardPage = () => {
       isMounted = false;
     };
   }, [role, user]);
+
+  const productSupplierMap = useMemo(() => {
+    const baseMap = PRODUCTS.reduce<Record<string, string>>((acc, product) => {
+      acc[product.id] = product.nhaCungCapId;
+      return acc;
+    }, {});
+    supplierProducts.forEach((product) => {
+      baseMap[product.id] = product.nhaCungCapId;
+    });
+    return baseMap;
+  }, [supplierProducts]);
 
   const supplierRFQs = useMemo(() => {
     if (!user || role !== "supplier") {
@@ -282,15 +286,34 @@ const SupplierDashboardPage = () => {
       return [] as MockOrder[];
     }
     return orders.filter((order) =>
-      order.hangMuc.some((line) => PRODUCT_SUPPLIER_MAP[line.sanPhamId] === user.id)
+      order.hangMuc.some((line) => productSupplierMap[line.sanPhamId] === user.id)
     );
-  }, [orders, role, user]);
+  }, [orders, productSupplierMap, role, user]);
 
-  const totalRevenue = useMemo(() => {
-    return relevantOrders.reduce((sum, order) => sum + order.tongGiaTri, 0);
+  const monthlyRevenue = useMemo(() => {
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+    return relevantOrders.reduce((sum, order) => {
+      const orderDate = new Date(order.taoLuc);
+      if (orderDate.getMonth() === currentMonth && orderDate.getFullYear() === currentYear) {
+        return sum + order.tongGiaTri;
+      }
+      return sum;
+    }, 0);
   }, [relevantOrders]);
 
-  const totalOrders = relevantOrders.length;
+  const newOrdersCount = useMemo(
+    () => relevantOrders.filter((order) => order.trangThai === "cho_xu_ly").length,
+    [relevantOrders]
+  );
+
+  const outOfStockCount = useMemo(
+    () => supplierProducts.filter((product) => product.tonKho <= 0).length,
+    [supplierProducts]
+  );
+
+  const recentOrders = useMemo(() => relevantOrders.slice(0, 6), [relevantOrders]);
 
   const renderRFQCard = useCallback((rfq: RFQ) => {
     return (
@@ -353,10 +376,11 @@ const SupplierDashboardPage = () => {
             element={
               <SupplierOverview
                 loading={loading}
-                totalRevenue={totalRevenue}
-                totalOrders={totalOrders}
+                monthlyRevenue={monthlyRevenue}
+                newOrdersCount={newOrdersCount}
+                outOfStockCount={outOfStockCount}
                 rfqBoardGroups={rfqBoardGroups}
-                relevantOrders={relevantOrders}
+                recentOrders={recentOrders}
                 renderRFQCard={renderRFQCard}
               />
             }

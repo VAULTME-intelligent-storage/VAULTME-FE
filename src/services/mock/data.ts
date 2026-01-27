@@ -8,6 +8,8 @@ export type ProductCategory =
   | "Cát"
   | "Phụ trợ";
 
+export type ProductStatus = "active" | "pending" | "rejected";
+
 export interface Product {
   id: string;
   ten: string;
@@ -19,6 +21,8 @@ export interface Product {
   hinhAnh: string;
   moTaNgan: string;
   thongSo: string[];
+  status: ProductStatus;
+  createdAt: string;
 }
 
 export type UserRole = "admin" | "nha_cung_cap" | "nguoi_mua";
@@ -34,6 +38,7 @@ export interface User {
   logo: string;
   trangThai: "dang_hoat_dong" | "tam_khoa";
   lanDangNhapGanNhat: string;
+  permissions: string[];
 }
 
 export type RFQStatus = "nhap" | "gui_di" | "da_bao_gia" | "dong";
@@ -84,6 +89,8 @@ export const PRODUCTS: Product[] = [
       "Hàm lượng C3S ≥ 52%",
       "Thời gian ninh kết tiêu chuẩn 175 phút",
     ],
+    status: "active",
+    createdAt: "2026-01-05T03:15:00.000Z",
   },
   {
     id: "sp-xi-mang-bim-son-pcb40",
@@ -100,6 +107,8 @@ export const PRODUCTS: Product[] = [
       "Tỷ lệ kiềm thấp chống nứt",
       "Độ bền sunfat cao",
     ],
+    status: "pending",
+    createdAt: "2026-01-10T09:45:00.000Z",
   },
   {
     id: "sp-thep-hoa-phat-cb400",
@@ -116,6 +125,8 @@ export const PRODUCTS: Product[] = [
       "Độ giãn dài ≥ 16%",
       "Đường kính cuộn 10-32 mm",
     ],
+    status: "active",
+    createdAt: "2025-12-28T04:10:00.000Z",
   },
   {
     id: "sp-thep-pomina-cb500",
@@ -132,6 +143,8 @@ export const PRODUCTS: Product[] = [
       "Modun đàn hồi 200 GPa",
       "Dung sai đường kính ±0.5 mm",
     ],
+    status: "pending",
+    createdAt: "2026-01-18T07:25:00.000Z",
   },
   {
     id: "sp-son-dulux-ngoai-that",
@@ -148,6 +161,8 @@ export const PRODUCTS: Product[] = [
       "Kháng tia UV gấp 3 lần",
       "Bảo hành màng sơn 8 năm",
     ],
+    status: "active",
+    createdAt: "2025-11-12T02:50:00.000Z",
   },
   {
     id: "sp-son-epoxy-kcc",
@@ -164,6 +179,8 @@ export const PRODUCTS: Product[] = [
       "Độ bóng 85 GU",
       "Thời gian khô bề mặt 2 giờ ở 25°C",
     ],
+    status: "active",
+    createdAt: "2025-10-30T08:05:00.000Z",
   },
   {
     id: "sp-gach-block-aac",
@@ -180,6 +197,8 @@ export const PRODUCTS: Product[] = [
       "Hệ số dẫn nhiệt 0.12 W/mK",
       "Cường độ nén ≥ 5 MPa",
     ],
+    status: "pending",
+    createdAt: "2026-01-22T06:40:00.000Z",
   },
   {
     id: "sp-cat-vang-song-tien",
@@ -196,82 +215,51 @@ export const PRODUCTS: Product[] = [
       "Hàm lượng muối ≤ 0.01%",
       "Độ ẩm tự nhiên 4%",
     ],
+    status: "active",
+    createdAt: "2025-09-14T11:20:00.000Z",
   },
 ];
 
 // Danh sách người dùng mô phỏng cho hệ thống
 export const USERS: User[] = [
   {
-    id: "admin-vu-minh",
-    hoTen: "Vũ Minh Quân",
-    email: "quan.admin@vlxdpro.vn",
-    dienThoai: "+84 903 111 226",
+    id: "admin-quan-tri",
+    hoTen: "Quản Trị Viên",
+    email: "admin@vatlieu.pro",
+    dienThoai: "+84 901 111 999",
     vaiTro: "admin",
     congTy: "Vật Liệu Xây Dựng Pro",
-    diaChi: "Lầu 10, 180 Lý Chính Thắng, Quận 3, TP.HCM",
+    diaChi: "Tầng 15, 180 Lý Chính Thắng, Quận 3, TP.HCM",
     logo: "https://cdn.vlxdpro.vn/logos/vlxdpro.svg",
     trangThai: "dang_hoat_dong",
     lanDangNhapGanNhat: "2026-01-25T08:42:00.000Z",
+    permissions: ["Full access"],
   },
   {
-    id: "sup-ha-tien",
-    hoTen: "Nguyễn Nhật Nam",
-    email: "nam.kinhdoanh@hatiencement.com",
-    dienThoai: "+84 908 556 723",
+    id: "supplier-thep-viet-nhat",
+    hoTen: "Công ty Thép Việt Nhật",
+    email: "nhacungcap@vatlieu.pro",
+    dienThoai: "+84 909 668 888",
     vaiTro: "nha_cung_cap",
-    congTy: "Xi măng Hà Tiên",
-    diaChi: "KCN Hiệp Phước, Nhà Bè, TP.HCM",
-    logo: "https://cdn.vlxdpro.vn/logos/hatien.png",
+    congTy: "Thép Việt Nhật",
+    diaChi: "KCN Phú Mỹ 1, Bà Rịa - Vũng Tàu",
+    logo: "https://cdn.vlxdpro.vn/logos/thep-viet-nhat.png",
     trangThai: "dang_hoat_dong",
-    lanDangNhapGanNhat: "2026-01-23T03:11:00.000Z",
+    lanDangNhapGanNhat: "2026-01-24T05:15:00.000Z",
+    permissions: ["Manage own products", "View own orders"],
   },
   {
-    id: "sup-hoa-phat",
-    hoTen: "Đặng Anh Tài",
-    email: "tai.sales@hoaphatsteel.vn",
-    dienThoai: "+84 936 668 902",
-    vaiTro: "nha_cung_cap",
-    congTy: "Thép Hòa Phát Miền Nam",
-    diaChi: "KM 2 Quốc lộ 51, Phú Mỹ, Bà Rịa - Vũng Tàu",
-    logo: "https://cdn.vlxdpro.vn/logos/hoaphat.png",
-    trangThai: "dang_hoat_dong",
-    lanDangNhapGanNhat: "2026-01-22T10:05:00.000Z",
-  },
-  {
-    id: "sup-ikesen",
-    hoTen: "Trần Huỳnh Ánh",
-    email: "anh.tran@ikesenpaint.vn",
-    dienThoai: "+84 911 447 338",
-    vaiTro: "nha_cung_cap",
-    congTy: "Phân phối Dulux - Ikesen",
-    diaChi: "37 Phổ Quang, Phú Nhuận, TP.HCM",
-    logo: "https://cdn.vlxdpro.vn/logos/dulux.png",
-    trangThai: "dang_hoat_dong",
-    lanDangNhapGanNhat: "2026-01-24T01:47:00.000Z",
-  },
-  {
-    id: "buyer-le-hoang",
-    hoTen: "Lê Hoàng Hà",
-    email: "ha.le@vietbuildconstruct.vn",
-    dienThoai: "+84 977 660 512",
+    id: "buyer-nguyen-van-thau",
+    hoTen: "Nguyễn Văn Thầu",
+    email: "nguoimua@vatlieu.pro",
+    dienThoai: "+84 938 234 567",
     vaiTro: "nguoi_mua",
-    congTy: "VietBuild Construct",
-    diaChi: "26 Song Thao, Tân Bình, TP.HCM",
-    logo: "https://cdn.vlxdpro.vn/logos/vietbuild.png",
+    congTy: "Công Ty Xây Dựng Thầu Việt",
+    diaChi: "52 Nguyễn Cư Trinh, Quận 1, TP.HCM",
+    logo: "https://cdn.vlxdpro.vn/logos/thau-viet.png",
     trangThai: "dang_hoat_dong",
-    lanDangNhapGanNhat: "2026-01-25T02:19:00.000Z",
-  },
-  {
-    id: "buyer-tran-anh",
-    hoTen: "Trần Anh Khoa",
-    email: "khoa.tran@saigonhomes.vn",
-    dienThoai: "+84 986 045 123",
-    vaiTro: "nguoi_mua",
-    congTy: "Sài Gòn Homes",
-    diaChi: "468 Nguyễn Thị Minh Khai, Quận 3, TP.HCM",
-    logo: "https://cdn.vlxdpro.vn/logos/saigonhomes.png",
-    trangThai: "dang_hoat_dong",
-    lanDangNhapGanNhat: "2026-01-21T09:30:00.000Z",
+    lanDangNhapGanNhat: "2026-01-23T11:00:00.000Z",
+    permissions: ["Buy", "View history"],
   },
 ];
 

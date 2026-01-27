@@ -67,6 +67,10 @@ const ProductTable = () => {
     refreshProducts();
   };
 
+  const handleEditMock = (product: Product) => {
+    alert(`Chế độ mô phỏng: chỉnh sửa ${product.ten} sẽ có trong bản chính thức.`);
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!supplierId) {
@@ -115,7 +119,7 @@ const ProductTable = () => {
       </div>
 
       <div className="overflow-x-auto rounded-3xl border border-gray-100 bg-white shadow-lg shadow-gray-200">
-        <table className="min-w-full text-sm">
+        <table className="min-w-full border-collapse text-sm">
           <thead className="bg-gray-50 text-left text-[0.7rem] font-semibold uppercase tracking-[0.3em] text-gray-500">
             <tr>
               <th className="px-5 py-4">Hình ảnh</th>
@@ -143,7 +147,7 @@ const ProductTable = () => {
               products.map((product) => (
                 <tr
                   key={product.id}
-                  className="border-b border-gray-100 transition hover:bg-gray-50 last:border-0"
+                  className="border-b border-gray-100 transition hover:bg-gray-50 even:bg-gray-50 last:border-0"
                 >
                   <td className="px-5 py-4">
                     <div className="h-16 w-24 overflow-hidden rounded-2xl bg-slate-100">
@@ -164,12 +168,11 @@ const ProductTable = () => {
                     </span>
                   </td>
                   <td className="px-5 py-4">
-                    <div className="flex gap-2">
+                    <div className="flex gap-3">
                       <button
                         type="button"
-                        className="cursor-not-allowed text-sm font-semibold text-slate-400"
-                        title="Tính năng chỉnh sửa sẽ sớm cập nhật"
-                        disabled
+                        onClick={() => handleEditMock(product)}
+                        className="text-sm font-semibold text-slate-500 transition hover:text-secondary"
                       >
                         Sửa
                       </button>
