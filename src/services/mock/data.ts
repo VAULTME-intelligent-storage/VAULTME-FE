@@ -16,6 +16,7 @@ export interface Product {
   danhMuc: ProductCategory;
   giaVND: number;
   donVi: string;
+  packType: string;
   tonKho: number;
   nhaCungCapId: string;
   hinhAnh: string;
@@ -23,6 +24,26 @@ export interface Product {
   thongSo: string[];
   status: ProductStatus;
   createdAt: string;
+}
+
+export type HandlingUnitType = "Pallet" | "Bundle" | "Box";
+
+export interface HandlingUnitProduct {
+  productId: string;
+  quantityPerUnit: number;
+  unit: string;
+  packLabel?: string;
+}
+
+export interface HandlingUnit {
+  id: string;
+  type: HandlingUnitType;
+  trackingCode: string;
+  products: HandlingUnitProduct[];
+  supplierId: string;
+  availableUnits: number;
+  location: string;
+  lastCountedAt: string;
 }
 
 export type UserRole = "admin" | "nha_cung_cap" | "nguoi_mua";
@@ -80,6 +101,7 @@ export const PRODUCTS: Product[] = [
     danhMuc: "Xi măng",
     giaVND: 94000,
     donVi: "bao 50kg",
+    packType: "Bao rời 50kg",
     tonKho: 1400,
     nhaCungCapId: "sup-ha-tien",
     hinhAnh: "https://cdn.vlxdpro.vn/xm-ha-tien-da-dung.jpg",
@@ -98,6 +120,7 @@ export const PRODUCTS: Product[] = [
     danhMuc: "Xi măng",
     giaVND: 102000,
     donVi: "bao 50kg",
+    packType: "Bao rời 50kg",
     tonKho: 900,
     nhaCungCapId: "sup-vicem",
     hinhAnh: "https://cdn.vlxdpro.vn/xm-bim-son-pcb40.jpg",
@@ -116,6 +139,7 @@ export const PRODUCTS: Product[] = [
     danhMuc: "Thép",
     giaVND: 15500000,
     donVi: "tấn",
+    packType: "Cuộn 1 tấn cán nóng",
     tonKho: 110,
     nhaCungCapId: "sup-hoa-phat",
     hinhAnh: "https://cdn.vlxdpro.vn/thep-hoa-phat-cb400.jpg",
@@ -134,6 +158,7 @@ export const PRODUCTS: Product[] = [
     danhMuc: "Thép",
     giaVND: 16850000,
     donVi: "tấn",
+    packType: "Bó 2 tấn (phi 25)",
     tonKho: 85,
     nhaCungCapId: "sup-pomina",
     hinhAnh: "https://cdn.vlxdpro.vn/thep-pomina-cb500.jpg",
@@ -152,6 +177,7 @@ export const PRODUCTS: Product[] = [
     danhMuc: "Sơn",
     giaVND: 1890000,
     donVi: "thùng 18L",
+    packType: "Thùng kín 18L",
     tonKho: 260,
     nhaCungCapId: "sup-ikesen",
     hinhAnh: "https://cdn.vlxdpro.vn/son-dulux-weathershield.jpg",
@@ -170,6 +196,7 @@ export const PRODUCTS: Product[] = [
     danhMuc: "Sơn",
     giaVND: 2480000,
     donVi: "bộ 18kg",
+    packType: "Bộ 18kg (A+B)",
     tonKho: 120,
     nhaCungCapId: "sup-kcc",
     hinhAnh: "https://cdn.vlxdpro.vn/son-epoxy-kcc.jpg",
@@ -188,6 +215,7 @@ export const PRODUCTS: Product[] = [
     danhMuc: "Gạch",
     giaVND: 1220000,
     donVi: "m3",
+    packType: "Pallet 1.2m3 (~500 viên)",
     tonKho: 65,
     nhaCungCapId: "sup-aac",
     hinhAnh: "https://cdn.vlxdpro.vn/gach-block-aac.jpg",
@@ -206,6 +234,7 @@ export const PRODUCTS: Product[] = [
     danhMuc: "Cát",
     giaVND: 365000,
     donVi: "m3",
+    packType: "Xe 10m3 đã rửa",
     tonKho: 420,
     nhaCungCapId: "sup-cat-tien",
     hinhAnh: "https://cdn.vlxdpro.vn/cat-vang-song-tien.jpg",
@@ -217,6 +246,77 @@ export const PRODUCTS: Product[] = [
     ],
     status: "active",
     createdAt: "2025-09-14T11:20:00.000Z",
+  },
+];
+
+export const HANDLING_UNITS: HandlingUnit[] = [
+  {
+    id: "hu-pallet-xm-ht-40",
+    type: "Pallet",
+    trackingCode: "HU-HT-PLT-202601",
+    supplierId: "sup-ha-tien",
+    availableUnits: 24,
+    location: "Kho Hiệp Phước • Dãy P2",
+    lastCountedAt: "2026-01-26T09:00:00.000Z",
+    products: [
+      {
+        productId: "sp-xi-mang-ht-da-dung",
+        quantityPerUnit: 40,
+        unit: "bao",
+        packLabel: "1 pallet = 40 bao 50kg",
+      },
+    ],
+  },
+  {
+    id: "hu-bundle-thep-hoa-phat-phi22",
+    type: "Bundle",
+    trackingCode: "HU-HP-BDL-202601",
+    supplierId: "sup-hoa-phat",
+    availableUnits: 12,
+    location: "Kho Nhà Bè • Giá K4",
+    lastCountedAt: "2026-01-24T15:20:00.000Z",
+    products: [
+      {
+        productId: "sp-thep-hoa-phat-cb400",
+        quantityPerUnit: 12,
+        unit: "cay 12m",
+        packLabel: "Bó thép phi 22 gồm 12 cây (≈1.1 tấn)",
+      },
+    ],
+  },
+  {
+    id: "hu-box-epoxy-kcc-3",
+    type: "Box",
+    trackingCode: "HU-KCC-BOX-202601",
+    supplierId: "sup-kcc",
+    availableUnits: 48,
+    location: "Kho Thủ Đức • Kệ Hóa Chất",
+    lastCountedAt: "2026-01-25T07:45:00.000Z",
+    products: [
+      {
+        productId: "sp-son-epoxy-kcc",
+        quantityPerUnit: 3,
+        unit: "bo",
+        packLabel: "Thùng carton chứa 3 bộ 18kg",
+      },
+    ],
+  },
+  {
+    id: "hu-pallet-gach-aac-500",
+    type: "Pallet",
+    trackingCode: "HU-AAC-PLT-202601",
+    supplierId: "sup-aac",
+    availableUnits: 18,
+    location: "Kho Long Hậu • Bãi Gạch",
+    lastCountedAt: "2026-01-23T10:10:00.000Z",
+    products: [
+      {
+        productId: "sp-gach-block-aac",
+        quantityPerUnit: 500,
+        unit: "vien",
+        packLabel: "Pallet quấn đai 500 viên block AAC",
+      },
+    ],
   },
 ];
 
